@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OrbitalZero365" />
+  <title>OrbitalZero365 — 365-Day Neon Habit &amp; Orbit Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .grid-cell {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .grid-cell:hover {
+      transform: scale(1.25);
+      z-index: 10;
+    }
+    .grid-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .grid-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+  <div class="max-w-5xl mx-auto px-4 py-7 sm:py-9">
+    <!-- 1. HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-7">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-500/20">
+          O
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">OrbitalZero365</h1>
+            <span id="planBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Free
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">365-day neon orbit &amp; no-zero-days tracker</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1 shadow-sm">
+          <label for="yearSelect" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Orbit:</label>
+          <select
+            id="yearSelect"
+            aria-label="Select orbit year"
+            class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none py-0.5 pr-1"
+          >
+            <option value="2027" class="dark:bg-slate-900">2027</option>
+            <option value="2026" class="dark:bg-slate-900">2026</option>
+          </select>
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition-colors"
+        >
+          <span id="themeIcon" aria-hidden="true">&#9728;</span>
+          <span id="themeLabel">Light</span>
+        </button>
+
+        <button
+          id="installAppBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors"
+        >
+          Install App
+        </button>
+
+        <button
+          id="upgradeBtn"
+          type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors"
+        >
+          Upgrade to Pro
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. ORBIT PROGRESS BAR -->
+    <section aria-label="Year orbit progress" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <h2 id="orbitProgressTitle" class="text-sm font-semibold text-slate-900 dark:text-white">2027 Solar Orbit Progress</h2>
+          <span id="orbitStatusPill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+            Ready for Launch
+          </span>
+        </div>
+        <span id="orbitPctLabel" class="text-xs font-bold text-indigo-600 dark:text-emerald-400">0.0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="orbitBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <span id="orbitLeftText">Day 0 of 365</span>
+        <span id="orbitRightText">365 days ahead</span>
+      </div>
+    </section>
+
+    <!-- 3. KPI STATS ROW -->
+    <section aria-label="Habit streak statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Current Streak</p>
+        <p id="statCurrentStreak" class="mt-1.5 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0d</p>
+        <p class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Consecutive active days</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Best Streak</p>
+        <p id="statBestStreak" class="mt-1.5 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0d</p>
+        <p class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">All-time orbit record</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Completed Days</p>
+        <p id="statDoneCount" class="mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white">0</p>
+        <p id="statCompletionRate" class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">0% of logged days</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Zero Days</p>
+        <p id="statZeroCount" class="mt-1.5 text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</p>
+        <p class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Flagged red missed days</p>
+      </div>
+    </section>
+
+    <!-- 4. HABIT TABS + TODAY ACTION + 365-DAY NEON HEATMAP GRID -->
+    <section aria-label="365-day habit heatmap" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+      <!-- Habit Selector Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div id="habitTabs" class="flex flex-wrap items-center gap-2"></div>
+        <span id="habitLimitBadge" class="text-[11px] font-medium text-slate-400 dark:text-slate-500">2/3 Free habits</span>
+      </div>
+
+      <!-- Active Habit Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h2 id="activeHabitTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Code / Build 30m</h2>
+          <p id="activeHabitHint" class="text-xs text-slate-500 dark:text-slate-400">Tap any day tile to cycle: Done → Missed (Red) → Clear</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="markTodayBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm shadow-emerald-500/20 transition-colors"
+          >
+            + Mark Today Done
+          </button>
+
+          <button
+            id="freezeTodayBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition-colors"
+          >
+            <span>Freeze Day</span>
+            <span id="freezeProTag" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">PRO</span>
+          </button>
+
+          <button
+            id="shareOrbitBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors"
+          >
+            Share Orbit Card
+          </button>
+
+          <button
+            id="deleteHabitBtn"
+            type="button"
+            class="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Neon Color Theme Selector -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Neon Glow:</span>
+          <div id="paletteSelector" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-slate-200 dark:bg-slate-800 inline-block"></span>Empty</span>
+          <span class="inline-flex items-center gap-1.5"><span id="legendDoneSwatch" class="w-3 h-3 rounded-xs inline-block" style="background:#00F5A0"></span>Done</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span>Zero Day</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-sky-400 inline-block"></span>Freeze</span>
+        </div>
+      </div>
+
+      <!-- 365-Day Scrollable Heatmap Container -->
+      <div class="grid-scroll overflow-x-auto pb-2">
+        <div class="inline-block min-w-max">
+          <div id="monthLabels" class="grid gap-[4px] mb-1.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 pl-7"></div>
+          <div class="flex items-start gap-2">
+            <div class="flex flex-col justify-between text-[10px] font-medium text-slate-400 dark:text-slate-500 h-[115px] py-0.5 select-none">
+              <span>Mon</span>
+              <span>Wed</span>
+              <span>Fri</span>
+              <span>Sun</span>
+            </div>
+            <div id="heatmapGrid" class="grid grid-rows-7 grid-flow-col gap-[4px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="selectedCellInfo" class="mt-3 text-xs text-slate-500 dark:text-slate-400 min-h-[1rem]">
+        Tip: Tap any square on the grid to mark Done, tap again to flag a red Zero Day, or tap a third time to clear.
+      </p>
+    </section>
+
+    <!-- 5. ADD NEW HABIT + PRESETS + BACKUP/EXPORT -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section aria-label="Add a new habit" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Add a 2027 Habit</h2>
+          <span class="text-xs text-slate-400 dark:text-slate-500">v1 · Zero-Signup PWA</span>
+        </div>
+
+        <div class="mb-4">
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">Quick-add popular 2027 habits:</p>
+          <div id="presetHabits" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <form id="habitForm" class="flex flex-col sm:flex-row gap-2.5" novalidate>
+          <input
+            id="habitNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="e.g., Read 20 mins, Gym, No Sugar"
+            class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            required
+          />
+          <button
+            id="addHabitBtn"
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors shrink-0"
+          >
+            + Add Habit
+          </button>
+        </form>
+        <p id="formError" class="mt-2 text-xs text-rose-500 min-h-[1rem]" role="alert"></p>
+      </section>
+
+      <section aria-label="Data backup and exports" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Privacy &amp; Data</h2>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Auto-saved locally
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            100% browser-stored with zero accounts. Back up your full 365-day orbit anytime or export to CSV.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            <span>Export CSV</span>
+            <span id="csvProTag" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">PRO</span>
+          </button>
+
+          <button
+            id="backupJsonBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Backup JSON
+          </button>
+
+          <button
+            id="restoreJsonBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Restore
+          </button>
+          <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+          <button
+            id="resetSampleBtn"
+            type="button"
+            class="px-2.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Reset sample
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. PRO MODAL -->
+    <div
+      id="proModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="proModalTitle"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs"
+    >
+      <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">
+              OrbitalZero365 Pro
+            </span>
+            <h2 id="proModalTitle" class="mt-2 text-lg font-bold text-slate-900 dark:text-white">Unlock Your Full 365-Day Orbit</h2>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            aria-label="Close upgrade dialog"
+            class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-lg leading-none px-1.5 py-0.5 rounded-lg"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p id="proModalReason" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          Free includes up to 3 habits and Electric Mint glow. Unlock Pro once for life.
+        </p>
+
+        <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-500 font-bold">&#10003;</span>
+            <span>Track unlimited habits across 2026 &amp; 2027</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-500 font-bold">&#10003;</span>
+            <span>4 Neon Grid Themes (Mint, Plasma Violet, Solar Amber, Cyber Magenta)</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-500 font-bold">&#10003;</span>
+            <span>Streak Freeze shields + clean Share Card + CSV export</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="text-emerald-500 font-bold">&#10003;</span>
+            <span>One-time pricing: <strong>$4.99 lifetime</strong> (no subscriptions)</span>
+          </li>
+        </ul>
+
+        <div class="mt-5 flex flex-col gap-2.5">
+          <button
+            id="toggleDemoProBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold text-center shadow-sm transition-colors"
+          >
+            Unlock Pro Preview (Demo)
+          </button>
+          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">
+            Ready to connect your Gumroad $4.99 lifetime product ID when you launch.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+    ></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'orbitalzero365_v1_data';
+    const FREE_HABIT_LIMIT = 3;
+
+    const NEON_THEMES = {
+      mint:    { name: 'Electric Mint',  hex: '#00F5A0', glow: 'rgba(0, 245, 160, 0.55)',  pro: false },
+      violet:  { name: 'Plasma Violet',  hex: '#818CF8', glow: 'rgba(129, 140, 248, 0.55)', pro: true },
+      amber:   { name: 'Solar Amber',    hex: '#FBBF24', glow: 'rgba(251, 191, 36, 0.55)',  pro: true },
+      magenta: { name: 'Cyber Magenta',  hex: '#F472B6', glow: 'rgba(244, 114, 182, 0.55)', pro: true }
+    };
+
+    const PRESET_HABITS = [
+      'Workout 30m',
+      'Code / Build',
+      'Read 20 mins',
+      'Deep Work 2h',
+      'Drink 3L Water',
+      'No Junk Food'
+    ];
+
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildStarterData() {
+      const sampleLogs1 = {};
+      const sampleLogs2 = {};
+      // Pre-seed a crisp streak at the start of Jan 2027 + recent 2026 days so the grid looks alive immediately
+      const jan2027Done = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14];
+      jan2027Done.forEach((d) => {
+        sampleLogs1[`2027-01-${String(d).padStart(2, '0')}`] = 'done';
+      });
+      sampleLogs1['2027-01-07'] = 'missed';
+
+      [1, 2, 4, 5, 6, 7, 9, 10, 11].forEach((d) => {
+        sampleLogs2[`2027-01-${String(d).padStart(2, '0')}`] = 'done';
+      });
+      sampleLogs2['2027-01-03'] = 'missed';
+      sampleLogs2['2027-01-08'] = 'missed';
+
+      // Also seed last 5 days of current year so switching to 2026 feels alive
+      const today = new Date();
+      for (let i = 4; i >= 0; i--) {
+        const dt = new Date(today);
+        dt.setDate(today.getDate() - i);
+        const iso = toISO(dt);
+        sampleLogs1[iso] = i === 2 ? 'missed' : 'done';
+        if (i !== 1) sampleLogs2[iso] = 'done';
+      }
+
+      return [
+        { id: 1, name: 'Code / Build 30m', logs: sampleLogs1 },
+        { id: 2, name: 'Workout 30m', logs: sampleLogs2 }
+      ];
+    }
+
+    // App State
+    let habits = buildStarterData();
+    let activeHabitId = 1;
+    let selectedYear = 2027;
+    let neonTheme = 'mint';
+    let theme = 'dark';
+    let isPro = false;
+    let nextId = 3;
+
+    // DOM Refs
+    const planBadge = document.getElementById('planBadge');
+    const yearSelect = document.getElementById('yearSelect');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const upgradeBtn = document.getElementById('upgradeBtn');
+    const installAppBtn = document.getElementById('installAppBtn');
+
+    const orbitProgressTitle = document.getElementById('orbitProgressTitle');
+    const orbitStatusPill = document.getElementById('orbitStatusPill');
+    const orbitPctLabel = document.getElementById('orbitPctLabel');
+    const orbitBar = document.getElementById('orbitBar');
+    const orbitLeftText = document.getElementById('orbitLeftText');
+    const orbitRightText = document.getElementById('orbitRightText');
+
+    const statCurrentStreak = document.getElementById('statCurrentStreak');
+    const statBestStreak = document.getElementById('statBestStreak');
+    const statDoneCount = document.getElementById('statDoneCount');
+    const statCompletionRate = document.getElementById('statCompletionRate');
+    const statZeroCount = document.getElementById('statZeroCount');
+
+    const habitTabs = document.getElementById('habitTabs');
+    const habitLimitBadge = document.getElementById('habitLimitBadge');
+    const activeHabitTitle = document.getElementById('activeHabitTitle');
+    const markTodayBtn = document.getElementById('markTodayBtn');
+    const freezeTodayBtn = document.getElementById('freezeTodayBtn');
+    const freezeProTag = document.getElementById('freezeProTag');
+    const shareOrbitBtn = document.getElementById('shareOrbitBtn');
+    const deleteHabitBtn = document.getElementById('deleteHabitBtn');
+    const paletteSelector = document.getElementById('paletteSelector');
+    const legendDoneSwatch = document.getElementById('legendDoneSwatch');
+    const monthLabels = document.getElementById('monthLabels');
+    const heatmapGrid = document.getElementById('heatmapGrid');
+    const selectedCellInfo = document.getElementById('selectedCellInfo');
+
+    const presetHabitsEl = document.getElementById('presetHabits');
+    const habitForm = document.getElementById('habitForm');
+    const habitNameInput = document.getElementById('habitNameInput');
+    const formError = document.getElementById('formError');
+
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const csvProTag = document.getElementById('csvProTag');
+    const backupJsonBtn = document.getElementById('backupJsonBtn');
+    const restoreJsonBtn = document.getElementById('restoreJsonBtn');
+    const restoreFileInput = document.getElementById('restoreFileInput');
+    const resetSampleBtn = document.getElementById('resetSampleBtn');
+
+    const proModal = document.getElementById('proModal');
+    const proModalReason = document.getElementById('proModalReason');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const toggleDemoProBtn = document.getElementById('toggleDemoProBtn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.habits) && parsed.habits.length > 0) {
+          habits = parsed.habits.map((h, i) => ({
+            id: Number(h.id) || (i + 1),
+            name: String(h.name || 'Habit').slice(0, 40),
+            logs: (h.logs && typeof h.logs === 'object') ? h.logs : {}
+          }));
+          nextId = habits.reduce((m, h) => Math.max(m, h.id), 0) + 1;
+        }
+        if (parsed.activeHabitId && habits.some((h) => h.id === parsed.activeHabitId)) {
+          activeHabitId = parsed.activeHabitId;
+        } else if (habits.length > 0) {
+          activeHabitId = habits[0].id;
+        }
+        if (parsed.selectedYear === 2026 || parsed.selectedYear === 2027) selectedYear = parsed.selectedYear;
+        if (NEON_THEMES[parsed.neonTheme]) neonTheme = parsed.neonTheme;
+        if (parsed.theme === 'dark' || parsed.theme === 'light') theme = parsed.theme;
+        if (typeof parsed.isPro === 'boolean') isPro = parsed.isPro;
+      } catch (err) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          habits,
+          activeHabitId,
+          selectedYear,
+          neonTheme,
+          theme,
+          isPro
+        }));
+      } catch (err) {}
+    }
+
+    function getActiveHabit() {
+      let h = habits.find((item) => item.id === activeHabitId);
+      if (!h && habits.length > 0) {
+        h = habits[0];
+        activeHabitId = h.id;
+      }
+      return h || null;
+    }
+
+    function getYearDates(year) {
+      const dates = [];
+      const d = new Date(year, 0, 1);
+      while (d.getFullYear() === year) {
+        dates.push(new Date(d));
+        d.setDate(d.getDate() + 1);
+      }
+      return dates;
+    }
+
+    function computeStats(habit, year) {
+      if (!habit) return { current: 0, best: 0, done: 0, missed: 0, frozen: 0, rate: 0 };
+      const dates = getYearDates(year);
+      let done = 0, missed = 0, frozen = 0;
+      let best = 0, run = 0;
+      let lastMarkedIdx = -1;
+
+      dates.forEach((dt, idx) => {
+        const st = habit.logs[toISO(dt)];
+        if (st === 'done') {
+          done++;
+          run++;
+          if (run > best) best = run;
+          lastMarkedIdx = idx;
+        } else if (st === 'freeze') {
+          frozen++;
+          run++;
+          if (run > best) best = run;
+          lastMarkedIdx = idx;
+        } else if (st === 'missed') {
+          missed++;
+          run = 0;
+          lastMarkedIdx = idx;
+        } else {
+          run = 0;
+        }
+      });
+
+      // Current streak counting backwards from today (if same year) or last logged day
+      let current = 0;
+      const todayIso = toISO(new Date());
+      let startIdx = dates.findIndex((dt) => toISO(dt) === todayIso);
+      if (startIdx === -1) startIdx = lastMarkedIdx;
+      if (startIdx >= 0) {
+        for (let i = startIdx; i >= 0; i--) {
+          const st = habit.logs[toISO(dates[i])];
+          if (st === 'done' || st === 'freeze') {
+            current++;
+          } else if (i === startIdx && !st && lastMarkedIdx >= 0 && lastMarkedIdx < startIdx) {
+            // Allow today not yet checked if yesterday was done
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+
+      const denom = done + missed;
+      const rate = denom > 0 ? Math.round((done / denom) * 100) : 0;
+      return { current, best, done, missed, frozen, rate };
+    }
+
+    function renderOrbitProgress() {
+      const now = new Date();
+      const totalDays = getYearDates(selectedYear).length;
+      orbitProgressTitle.textContent = `${selectedYear} Solar Orbit Progress`;
+
+      if (now.getFullYear() < selectedYear) {
+        const jan1 = new Date(selectedYear, 0, 1);
+        const daysUntil = Math.max(1, Math.ceil((jan1 - now) / (1000 * 60 * 60 * 24)));
+        orbitStatusPill.textContent = `T-minus ${daysUntil}d`;
+        orbitPctLabel.textContent = '0.0%';
+        orbitBar.style.width = '2%';
+        orbitLeftText.textContent = `Pre-orbit staging · Day 0 of ${totalDays}`;
+        orbitRightText.textContent = `${daysUntil} day${daysUntil === 1 ? '' : 's'} until Jan 1, ${selectedYear}`;
+      } else if (now.getFullYear() > selectedYear) {
+        orbitStatusPill.textContent = 'Orbit Complete';
+        orbitPctLabel.textContent = '100%';
+        orbitBar.style.width = '100%';
+        orbitLeftText.textContent = `Day ${totalDays} of ${totalDays}`;
+        orbitRightText.textContent = '0 days remaining';
+      } else {
+        const startOfYear = new Date(selectedYear, 0, 1);
+        const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
+        const pct = Math.min(100, Math.max(0, (dayOfYear / totalDays) * 100));
+        orbitStatusPill.textContent = 'In Orbit';
+        orbitPctLabel.textContent = `${pct.toFixed(1)}%`;
+        orbitBar.style.width = `${pct.toFixed(1)}%`;
+        orbitLeftText.textContent = `Day ${dayOfYear} of ${totalDays}`;
+        orbitRightText.textContent = `${totalDays - dayOfYear} days remaining`;
+      }
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+        themeIcon.innerHTML = '&#9728;';
+        themeLabel.textContent = 'Light';
+      } else {
+        root.classList.remove('dark');
+        themeIcon.innerHTML = '&#9790;';
+        themeLabel.textContent = 'Dark';
+      }
+    }
+
+    function renderPlanUI() {
+      if (isPro) {
+        planBadge.textContent = 'Pro';
+        planBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300';
+        upgradeBtn.textContent = 'Pro Active';
+        upgradeBtn.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
+        habitLimitBadge.textContent = `${habits.length} habits (Unlimited Pro)`;
+        csvProTag.classList.add('hidden');
+        freezeProTag.classList.add('hidden');
+        toggleDemoProBtn.textContent = 'Switch Back to Free (Demo)';
+      } else {
+        planBadge.textContent = 'Free';
+        planBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        upgradeBtn.textContent = 'Upgrade to Pro';
+        upgradeBtn.className = 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors';
+        habitLimitBadge.textContent = `${habits.length}/${FREE_HABIT_LIMIT} Free habits`;
+        csvProTag.classList.remove('hidden');
+        freezeProTag.classList.remove('hidden');
+        toggleDemoProBtn.textContent = 'Unlock Pro Preview (Demo)';
+      }
+    }
+
+    function renderPalettes() {
+      const activeThemeObj = NEON_THEMES[neonTheme] || NEON_THEMES.mint;
+      legendDoneSwatch.style.background = activeThemeObj.hex;
+      legendDoneSwatch.style.boxShadow = `0 0 8px ${activeThemeObj.glow}`;
+
+      paletteSelector.innerHTML = Object.entries(NEON_THEMES).map(([key, meta]) => {
+        const selected = key === neonTheme;
+        const locked = meta.pro && !isPro;
+        return `
+          <button
+            type="button"
+            data-neon-key="${key}"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+              selected
+                ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-slate-900 dark:text-white'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
+            }"
+          >
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${meta.hex}; box-shadow: 0 0 6px ${meta.glow}"></span>
+            <span>${meta.name}</span>
+            ${locked ? '<span class="text-[9px] font-bold text-amber-500">PRO</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeatmap(habit) {
+      const dates = getYearDates(selectedYear);
+      const firstDayMon0 = (dates[0].getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const totalCells = firstDayMon0 + dates.length;
+      const totalCols = Math.ceil(totalCells / 7);
+      const todayIso = toISO(new Date());
+      const activeNeon = NEON_THEMES[neonTheme] || NEON_THEMES.mint;
+
+      // Month labels positioned across columns
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const colLabels = new Array(totalCols).fill('');
+      dates.forEach((dt, idx) => {
+        if (dt.getDate() === 1) {
+          const col = Math.floor((firstDayMon0 + idx) / 7);
+          if (!colLabels[col]) colLabels[col] = monthNames[dt.getMonth()];
+        }
+      });
+      monthLabels.style.gridTemplateColumns = `repeat(${totalCols}, 13px)`;
+      monthLabels.innerHTML = colLabels.map((lbl) => `<span class="leading-none">${lbl}</span>`).join('');
+
+      let html = '';
+      for (let i = 0; i < firstDayMon0; i++) {
+        html += '<div class="grid-cell opacity-0 pointer-events-none"></div>';
+      }
+
+      dates.forEach((dt) => {
+        const iso = toISO(dt);
+        const st = habit ? habit.logs[iso] : null;
+        const isToday = iso === todayIso;
+        let styleStr = '';
+        let cls = 'grid-cell cursor-pointer ';
+
+        if (st === 'done') {
+          styleStr = `background-color:${activeNeon.hex}; box-shadow: 0 0 8px ${activeNeon.glow};`;
+        } else if (st === 'missed') {
+          cls += 'bg-rose-500 ';
+          styleStr = 'box-shadow: 0 0 7px rgba(244, 63, 94, 0.55);';
+        } else if (st === 'freeze') {
+          cls += 'bg-sky-400 ';
+          styleStr = 'box-shadow: 0 0 7px rgba(56, 189, 248, 0.55);';
+        } else {
+          cls += 'bg-slate-200 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 ';
+        }
+
+        if (isToday) {
+          cls += 'ring-2 ring-white dark:ring-white ring-offset-1 ring-offset-slate-900 ';
+        }
+
+        const label = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const statusText = st === 'done' ? 'Done' : st === 'missed' ? 'Zero Day (Missed)' : st === 'freeze' ? 'Frozen' : 'Empty';
+        html += `<button type="button" data-cell-iso="${iso}" title="${label} — ${statusText}" aria-label="${label} ${statusText}" class="${cls}" style="${styleStr}"></button>`;
+      });
+
+      heatmapGrid.innerHTML = html;
+    }
+
+    function render() {
+      applyTheme();
+      yearSelect.value = String(selectedYear);
+      renderPlanUI();
+      renderOrbitProgress();
+      renderPalettes();
+
+      const habit = getActiveHabit();
+      habitTabs.innerHTML = habits.map((h) => {
+        const active = habit && h.id === habit.id;
+        return `
+          <button
+            type="button"
+            data-habit-id="${h.id}"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }"
+          >
+            ${escapeHtml(h.name)}
+          </button>
+        `;
+      }).join('');
+
+      activeHabitTitle.textContent = habit ? habit.name : 'No habit selected';
+      const stats = computeStats(habit, selectedYear);
+      statCurrentStreak.textContent = `${stats.current}d`;
+      statBestStreak.textContent = `${stats.best}d`;
+      statDoneCount.textContent = String(stats.done);
+      statCompletionRate.textContent = `${stats.rate}% consistency`;
+      statZeroCount.textContent = String(stats.missed);
+
+      const targetTodayIso = toISO(new Date()).startsWith(String(selectedYear))
+        ? toISO(new Date())
+        : `${selectedYear}-01-01`;
+      const isTargetDone = habit && habit.logs[targetTodayIso] === 'done';
+      markTodayBtn.textContent = isTargetDone ? 'Done Logged ✓' : (targetTodayIso.endsWith('-01-01') && new Date().getFullYear() !== selectedYear ? '+ Log Jan 1 Done' : '+ Mark Today Done');
+
+      renderHeatmap(habit);
+    }
+
+    function openProModal(reason) {
+      proModalReason.textContent = reason || 'Unlock unlimited habits, 4 neon grid themes, Streak Freeze shields, and CSV export for $4.99 lifetime.';
+      proModal.classList.remove('hidden');
+    }
+
+    function closeProModal() {
+      proModal.classList.add('hidden');
+    }
+
+    async function shareOrbitCard() {
+      const habit = getActiveHabit();
+      if (!habit) return;
+      const stats = computeStats(habit, selectedYear);
+      const dates = getYearDates(selectedYear);
+      const firstDayMon0 = (dates[0].getDay() + 6) % 7;
+      const activeNeon = NEON_THEMES[neonTheme] || NEON_THEMES.mint;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      const glow = ctx.createRadialGradient(540, 360, 40, 540, 360, 500);
+      glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+      glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Brand header
+      rrect(72, 72, 68, 68, 18);
+      ctx.fillStyle = '#4f46e5';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 38px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('O', 106, 108);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 36px Inter, system-ui, sans-serif';
+      ctx.fillText('OrbitalZero365', 160, 106);
+      ctx.fillStyle = activeNeon.hex;
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.fillText(`${selectedYear} HABIT ORBIT · ${habit.name.toUpperCase()}`, 160, 138);
+
+      // KPI Cards
+      const kpis = [
+        { label: 'CURRENT STREAK', val: `${stats.current} days`, color: activeNeon.hex },
+        { label: 'BEST STREAK', val: `${stats.best} days`, color: '#818cf8' },
+        { label: 'ZERO DAYS', val: `${stats.missed}`, color: '#fb7185' }
+      ];
+      kpis.forEach((k, i) => {
+        const x = 72 + i * 320;
+        rrect(x, 196, 296, 152, 24);
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 20px Inter, system-ui, sans-serif';
+        ctx.fillText(k.label, x + 28, 248);
+        ctx.fillStyle = k.color;
+        ctx.font = '800 46px Inter, system-ui, sans-serif';
+        ctx.fillText(k.val, x + 28, 314);
+      });
+
+      // Full 365-Day Heatmap Card
+      rrect(72, 392, 936, 540, 32);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 24px Inter, system-ui, sans-serif';
+      ctx.fillText(`${selectedYear} 365-DAY GRID · ${stats.done} COMPLETED (${stats.rate}%)`, 112, 452);
+
+      // Draw 53 cols x 7 rows cleanly scaled
+      const cell = 12;
+      const gap = 4;
+      const startX = 114;
+      const startY = 510;
+      dates.forEach((dt, idx) => {
+        const pos = firstDayMon0 + idx;
+        const col = Math.floor(pos / 7);
+        const row = pos % 7;
+        const x = startX + col * (cell + gap);
+        const y = startY + row * (cell + gap);
+        const st = habit.logs[toISO(dt)];
+        ctx.fillStyle = st === 'done'
+          ? activeNeon.hex
+          : st === 'missed'
+            ? '#f43f5e'
+            : st === 'freeze'
+              ? '#38bdf8'
+              : '#1e293b';
+        rrect(x, y, cell, cell, 3);
+        ctx.fill();
+      });
+
+      // Legend inside card
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 20px Inter, system-ui, sans-serif';
+      ctx.fillText('No Zero Days · Built 100% on Android', 112, 888);
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 22px Inter, system-ui, sans-serif';
+      ctx.fillText(
+        isPro ? `OrbitalZero365 Pro · ${selectedYear}` : 'Tracked with OrbitalZero365 · dannydcosta777.github.io/orbitalzero365',
+        540,
+        1012
+      );
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const filename = `orbitalzero365-${selectedYear}.png`;
+        try {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `My ${selectedYear} Orbit — OrbitalZero365`,
+              text: `${habit.name}: ${stats.current}-day streak on OrbitalZero365!`
+            });
+            showToast('Shared Orbit Card');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded Orbit Card PNG');
+      }, 'image/png');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    yearSelect.addEventListener('change', () => {
+      selectedYear = Number(yearSelect.value);
+      saveState();
+      render();
+      showToast(`Switched to ${selectedYear} Orbit`);
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      render();
+    });
+
+    upgradeBtn.addEventListener('click', () => openProModal());
+    closeModalBtn.addEventListener('click', closeProModal);
+    proModal.addEventListener('click', (e) => { if (e.target === proModal) closeProModal(); });
+
+    toggleDemoProBtn.addEventListener('click', () => {
+      isPro = !isPro;
+      if (!isPro && NEON_THEMES[neonTheme] && NEON_THEMES[neonTheme].pro) {
+        neonTheme = 'mint';
+      }
+      saveState();
+      closeProModal();
+      render();
+      showToast(isPro ? 'Pro preview unlocked!' : 'Switched back to Free mode');
+    });
+
+    habitTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-habit-id]');
+      if (!btn) return;
+      activeHabitId = Number(btn.getAttribute('data-habit-id'));
+      saveState();
+      render();
+    });
+
+    paletteSelector.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-neon-key]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-neon-key');
+      if (NEON_THEMES[key] && NEON_THEMES[key].pro && !isPro) {
+        openProModal(`${NEON_THEMES[key].name} is a Pro neon theme. Unlock Pro to customize your 365-day glow.`);
+        return;
+      }
+      neonTheme = key;
+      saveState();
+      render();
+      showToast(`Glow set to ${NEON_THEMES[key].name}`);
+    });
+
+    heatmapGrid.addEventListener('click', (e) => {
+      const cell = e.target.closest('button[data-cell-iso]');
+      if (!cell) return;
+      const habit = getActiveHabit();
+      if (!habit) return;
+      const iso = cell.getAttribute('data-cell-iso');
+      const cur = habit.logs[iso];
+      if (!cur) {
+        habit.logs[iso] = 'done';
+        selectedCellInfo.textContent = `${iso}: Marked Done ✓`;
+      } else if (cur === 'done') {
+        habit.logs[iso] = 'missed';
+        selectedCellInfo.textContent = `${iso}: Flagged as Zero Day (Red)`;
+      } else {
+        delete habit.logs[iso];
+        selectedCellInfo.textContent = `${iso}: Cleared`;
+      }
+      saveState();
+      render();
+    });
+
+    markTodayBtn.addEventListener('click', () => {
+      const habit = getActiveHabit();
+      if (!habit) return;
+      const todayIso = toISO(new Date());
+      const targetIso = todayIso.startsWith(String(selectedYear)) ? todayIso : `${selectedYear}-01-01`;
+      habit.logs[targetIso] = habit.logs[targetIso] === 'done' ? undefined : 'done';
+      if (!habit.logs[targetIso]) delete habit.logs[targetIso];
+      saveState();
+      render();
+      showToast(habit.logs[targetIso] === 'done' ? `Logged ${targetIso} Done!` : `Unmarked ${targetIso}`);
+    });
+
+    freezeTodayBtn.addEventListener('click', () => {
+      if (!isPro) {
+        openProModal('Streak Freeze shields are a Pro feature. Protect your streak on busy days with Pro.');
+        return;
+      }
+      const habit = getActiveHabit();
+      if (!habit) return;
+      const todayIso = toISO(new Date());
+      const targetIso = todayIso.startsWith(String(selectedYear)) ? todayIso : `${selectedYear}-01-01`;
+      habit.logs[targetIso] = 'freeze';
+      saveState();
+      render();
+      showToast(`Applied Streak Freeze on ${targetIso}`);
+    });
+
+    shareOrbitBtn.addEventListener('click', shareOrbitCard);
+
+    deleteHabitBtn.addEventListener('click', () => {
+      if (habits.length <= 1) {
+        showToast('Keep at least one habit in your orbit');
+        return;
+      }
+      const h = getActiveHabit();
+      habits = habits.filter((item) => item.id !== h.id);
+      activeHabitId = habits[0].id;
+      saveState();
+      render();
+      showToast(`Deleted "${h.name}"`);
+    });
+
+    presetHabitsEl.innerHTML = PRESET_HABITS.map((name) => `
+      <button
+        type="button"
+        data-preset-name="${escapeHtml(name)}"
+        class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-colors"
+      >
+        + ${escapeHtml(name)}
+      </button>
+    `).join('');
+
+    presetHabitsEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-preset-name]');
+      if (!chip) return;
+      habitNameInput.value = chip.getAttribute('data-preset-name');
+      habitNameInput.focus();
+    });
+
+    habitForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formError.textContent = '';
+      if (!isPro && habits.length >= FREE_HABIT_LIMIT) {
+        openProModal(`Free accounts include up to ${FREE_HABIT_LIMIT} habits. Unlock Pro for unlimited 2027 habits.`);
+        return;
+      }
+      const name = habitNameInput.value.trim();
+      if (!name) {
+        formError.textContent = 'Enter a habit name first.';
+        return;
+      }
+      const newH = { id: nextId++, name, logs: {} };
+      habits.push(newH);
+      activeHabitId = newH.id;
+      habitNameInput.value = '';
+      saveState();
+      render();
+      showToast(`Added "${name}"`);
+    });
+
+    exportCsvBtn.addEventListener('click', () => {
+      if (!isPro) {
+        openProModal('CSV Export is a Pro feature. Unlock Pro to download your 365-day habit log.');
+        return;
+      }
+      const rows = [['Habit', 'Date', 'Status']];
+      habits.forEach((h) => {
+        Object.entries(h.logs).sort().forEach(([dt, st]) => {
+          rows.push([`"${h.name.replace(/"/g, '""')}"`, dt, st]);
+        });
+      });
+      downloadBlob(rows.map((r) => r.join(',')).join('\n'), `orbitalzero365-${selectedYear}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Exported CSV');
+    });
+
+    backupJsonBtn.addEventListener('click', () => {
+      downloadBlob(JSON.stringify({ app: 'OrbitalZero365', version: 1, selectedYear, neonTheme, isPro, habits }, null, 2), `orbitalzero365-backup-${toISO(new Date())}.json`, 'application/json;charset=utf-8;');
+      showToast('Downloaded JSON backup');
+    });
+
+    restoreJsonBtn.addEventListener('click', () => restoreFileInput.click());
+    restoreFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          if (!Array.isArray(parsed.habits) || parsed.habits.length === 0) {
+            showToast('Invalid backup file');
+            return;
+          }
+          habits = parsed.habits;
+          activeHabitId = habits[0].id;
+          nextId = habits.reduce((m, h) => Math.max(m, Number(h.id) || 0), 0) + 1;
+          if (parsed.selectedYear) selectedYear = parsed.selectedYear;
+          if (parsed.neonTheme && NEON_THEMES[parsed.neonTheme]) neonTheme = parsed.neonTheme;
+          saveState();
+          render();
+          showToast(`Restored ${habits.length} habit(s)`);
+        } catch (err) {
+          showToast('Could not read backup JSON');
+        } finally {
+          restoreFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    resetSampleBtn.addEventListener('click', () => {
+      habits = buildStarterData();
+      activeHabitId = 1;
+      nextId = 3;
+      neonTheme = 'mint';
+      saveState();
+      render();
+      showToast('Sample 2027 orbit restored');
+    });
+
+    // PWA install prompt
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) installAppBtn.classList.remove('hidden');
+    });
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        installAppBtn.classList.add('hidden');
+      });
+    }
+
+    // Boot
+    loadState();
+    render();
+    if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
