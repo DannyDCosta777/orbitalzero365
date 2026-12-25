@@ -47,6 +47,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script data-goatcounter="https://orbitalzero365-danny.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
   <div class="max-w-5xl mx-auto px-4 py-7 sm:py-9">
@@ -376,17 +377,53 @@
           </li>
         </ul>
 
-        <div class="mt-5 flex flex-col gap-2.5">
-          <button
-            id="toggleDemoProBtn"
-            type="button"
+        <div id="proBuySection" class="mt-5 flex flex-col gap-3">
+          <a
+            id="buyProLink"
+            href="https://dannybuilds777.gumroad.com/l/dssllc"
+            target="_blank"
+            rel="noopener noreferrer"
             class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold text-center shadow-sm transition-colors"
           >
-            Unlock Pro Preview (Demo)
+            Get Lifetime Pro &mdash; $4.99+
+          </a>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <label for="licenseKeyInput" class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+              Already have a Gumroad license key?
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="licenseKeyInput"
+                type="text"
+                placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"
+                autocomplete="off"
+                spellcheck="false"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                id="activateLicenseBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold whitespace-nowrap transition-colors"
+              >
+                Activate
+              </button>
+            </div>
+            <p id="licenseStatusMsg" class="mt-1.5 text-[11px] min-h-[1rem] text-slate-400"></p>
+          </div>
+        </div>
+
+        <div id="proActiveSection" class="hidden mt-5 flex flex-col gap-2.5">
+          <div class="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium text-center">
+            OrbitalZero365 Pro is active on this device.
+          </div>
+          <button
+            id="deactivateLicenseBtn"
+            type="button"
+            class="w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium text-center transition-colors"
+          >
+            Remove License from This Device
           </button>
-          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">
-            Ready to connect your Gumroad $4.99 lifetime product ID when you launch.
-          </p>
         </div>
       </div>
     </div>
@@ -403,6 +440,8 @@
   <script>
     const STORAGE_KEY = 'orbitalzero365_v1_data';
     const FREE_HABIT_LIMIT = 3;
+    const GUMROAD_PRODUCT_ID = 'ceOA4c6vT_XkwXkJ8WM41Q==';
+    const GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 
     const NEON_THEMES = {
       mint:    { name: 'Electric Mint',  hex: '#00F5A0', glow: 'rgba(0, 245, 160, 0.55)',  pro: false },
@@ -466,6 +505,7 @@
     let neonTheme = 'mint';
     let theme = 'dark';
     let isPro = false;
+    let licenseKey = '';
     let nextId = 3;
 
     // DOM Refs
@@ -519,7 +559,12 @@
     const proModal = document.getElementById('proModal');
     const proModalReason = document.getElementById('proModalReason');
     const closeModalBtn = document.getElementById('closeModalBtn');
-    const toggleDemoProBtn = document.getElementById('toggleDemoProBtn');
+    const proBuySection = document.getElementById('proBuySection');
+    const proActiveSection = document.getElementById('proActiveSection');
+    const licenseKeyInput = document.getElementById('licenseKeyInput');
+    const activateLicenseBtn = document.getElementById('activateLicenseBtn');
+    const licenseStatusMsg = document.getElementById('licenseStatusMsg');
+    const deactivateLicenseBtn = document.getElementById('deactivateLicenseBtn');
     const toastEl = document.getElementById('toast');
 
     let toastTimer = null;
@@ -562,6 +607,7 @@
         if (NEON_THEMES[parsed.neonTheme]) neonTheme = parsed.neonTheme;
         if (parsed.theme === 'dark' || parsed.theme === 'light') theme = parsed.theme;
         if (typeof parsed.isPro === 'boolean') isPro = parsed.isPro;
+        if (typeof parsed.licenseKey === 'string') licenseKey = parsed.licenseKey;
       } catch (err) {}
     }
 
@@ -573,7 +619,8 @@
           selectedYear,
           neonTheme,
           theme,
-          isPro
+          isPro,
+          licenseKey
         }));
       } catch (err) {}
     }
@@ -702,7 +749,8 @@
         habitLimitBadge.textContent = `${habits.length} habits (Unlimited Pro)`;
         csvProTag.classList.add('hidden');
         freezeProTag.classList.add('hidden');
-        toggleDemoProBtn.textContent = 'Switch Back to Free (Demo)';
+        proBuySection.classList.add('hidden');
+        proActiveSection.classList.remove('hidden');
       } else {
         planBadge.textContent = 'Free';
         planBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
@@ -711,7 +759,8 @@
         habitLimitBadge.textContent = `${habits.length}/${FREE_HABIT_LIMIT} Free habits`;
         csvProTag.classList.remove('hidden');
         freezeProTag.classList.remove('hidden');
-        toggleDemoProBtn.textContent = 'Unlock Pro Preview (Demo)';
+        proBuySection.classList.remove('hidden');
+        proActiveSection.classList.add('hidden');
       }
     }
 
@@ -1037,15 +1086,70 @@
     closeModalBtn.addEventListener('click', closeProModal);
     proModal.addEventListener('click', (e) => { if (e.target === proModal) closeProModal(); });
 
-    toggleDemoProBtn.addEventListener('click', () => {
-      isPro = !isPro;
-      if (!isPro && NEON_THEMES[neonTheme] && NEON_THEMES[neonTheme].pro) {
+    async function verifyGumroadLicense() {
+      const key = (licenseKeyInput.value || '').trim();
+      if (!key) {
+        licenseStatusMsg.textContent = 'Please paste your Gumroad license key first.';
+        licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-400';
+        return;
+      }
+      activateLicenseBtn.disabled = true;
+      activateLicenseBtn.textContent = 'Checking...';
+      licenseStatusMsg.textContent = 'Verifying license with Gumroad...';
+      licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-slate-400';
+
+      try {
+        const body = new URLSearchParams({
+          product_id: GUMROAD_PRODUCT_ID,
+          license_key: key,
+          increment_uses_count: 'true'
+        });
+        const res = await fetch(GUMROAD_VERIFY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        const data = await res.json();
+        if (data && data.success && (!data.purchase || (!data.purchase.refunded && !data.purchase.chargebacked))) {
+          isPro = true;
+          licenseKey = key;
+          saveState();
+          render();
+          licenseStatusMsg.textContent = '';
+          licenseKeyInput.value = '';
+          closeProModal();
+          showToast('OrbitalZero365 Pro unlocked!');
+        } else {
+          licenseStatusMsg.textContent = (data && data.message) ? data.message : 'Invalid or refunded license key. Double-check and try again.';
+          licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-400';
+        }
+      } catch (err) {
+        licenseStatusMsg.textContent = 'Could not reach Gumroad. Check your internet connection and try again.';
+        licenseStatusMsg.className = 'mt-1.5 text-[11px] min-h-[1rem] text-rose-400';
+      } finally {
+        activateLicenseBtn.disabled = false;
+        activateLicenseBtn.textContent = 'Activate';
+      }
+    }
+
+    activateLicenseBtn.addEventListener('click', verifyGumroadLicense);
+    licenseKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyGumroadLicense();
+      }
+    });
+
+    deactivateLicenseBtn.addEventListener('click', () => {
+      isPro = false;
+      licenseKey = '';
+      if (NEON_THEMES[neonTheme] && NEON_THEMES[neonTheme].pro) {
         neonTheme = 'mint';
       }
       saveState();
       closeProModal();
       render();
-      showToast(isPro ? 'Pro preview unlocked!' : 'Switched back to Free mode');
+      showToast('Pro license removed from this device');
     });
 
     habitTabs.addEventListener('click', (e) => {
